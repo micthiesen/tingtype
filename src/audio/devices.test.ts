@@ -28,6 +28,16 @@ describe("parseAvfoundationDevices", () => {
     ]);
   });
 
+  it("drops the uid suffix FFmpeg 9 appends to names", () => {
+    const stderr = [
+      "[AVFoundation indev @ 0x1] AVFoundation audio devices:",
+      "[AVFoundation indev @ 0x1] [3] CUBILUX HLMS-C4 Line IN  [uid:AppleUSBAudioEngine:Generic:CUBILUX HLMS-C4:2141000:2]",
+    ].join("\n");
+    expect(parseAvfoundationDevices(stderr)).toEqual([
+      { index: 3, name: "CUBILUX HLMS-C4 Line IN", id: "CUBILUX HLMS-C4 Line IN" },
+    ]);
+  });
+
   it("ignores video devices", () => {
     const stderr = ["AVFoundation video devices:", "[0] FaceTime HD Camera"].join("\n");
     expect(parseAvfoundationDevices(stderr)).toEqual([]);

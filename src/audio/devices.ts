@@ -18,6 +18,9 @@ export interface AudioInputDevice {
  *
  *   [AVFoundation indev @ 0x..] AVFoundation audio devices:
  *   [AVFoundation indev @ 0x..] [0] MacBook Pro Microphone
+ *
+ * FFmpeg 9 appends `  [uid:...]` to each name, which avfoundation's `-i` rejects
+ * as "Audio device not found", so the suffix is dropped.
  */
 export function parseAvfoundationDevices(stderr: string): AudioInputDevice[] {
   const devices: AudioInputDevice[] = [];
@@ -32,7 +35,7 @@ export function parseAvfoundationDevices(stderr: string): AudioInputDevice[] {
       continue;
     }
     if (!inAudioSection) continue;
-    const match = line.match(/\[(\d+)\]\s+(.+?)\s*$/);
+    const match = line.match(/\[(\d+)\]\s+(.+?)(?:\s+\[uid:[^\]]*\])?\s*$/);
     // avfoundation is addressed by name (or index); name doubles as the id.
     if (match) devices.push({ index: Number(match[1]), name: match[2], id: match[2] });
   }
